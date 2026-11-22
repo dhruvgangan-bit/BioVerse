@@ -53,7 +53,8 @@ class GeminiEmbedder:
             all_embeddings.extend([list(emb.values) for emb in result.embeddings])
         return all_embeddings
 
-    def _embed_batch_with_retry(self, batch: list[str], max_retries: int = 3) -> types.EmbedContentResponse:
+    def _embed_batch_with_retry(self, batch: list[str], max_retries: int = 5) -> types.EmbedContentResponse:
+        import re
         import time
         last_exc: Exception | None = None
         for attempt in range(max_retries):
@@ -68,8 +69,10 @@ class GeminiEmbedder:
                 )
             except Exception as exc:
                 last_exc = exc
-                if "429" in str(exc) or "RESOURCE_EXHAUSTED" in str(exc):
-                    sleep_time = 2.0 * (attempt + 1)
+                error_text = str(exc)
+                if "429" in error_text or "RESOURCE_EXHAUSTED" in error_text:
+                    retry_after = re.search(r"retry in ([0-9.]+)s", error_text, re.IGNORECASE)
+                    sleep_time = float(retry_after.group(1)) + 1 if retry_after else 2.0 * (attempt + 1)
                     time.sleep(sleep_time)
                 else:
                     raise

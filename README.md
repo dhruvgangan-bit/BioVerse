@@ -9,7 +9,7 @@ BioVerse is a specialized AI research assistant powered by Retrieval-Augmented G
 - **Grounded Scientific Q&A**: Answers are generated strictly using retrieved literature with citation context.
 - **Automated Literature Ingestion**: Scrapes open-access PDFs from Europe PMC and arXiv with rate-limiting and bot-protection bypass.
 - **Dedicated Scraper & Library UI**: Multi-page dashboard with real-time knowledge base statistics, scrape timestamps, chunk preview inspector, and document deletion.
-- **Local SQLite & NumPy Vector Store**: Zero-dependency vector similarity search running locally with cosine distance calculations.
+- **Supabase pgvector Store**: Remote document and embedding storage with pgvector similarity search.
 - **Dual LLM & Embedding Support**: Integrated with Google Gemini (`gemini-2.5-flash`, `gemini-embedding-001`) and Groq (`llama-3.3-70b-versatile`).
 - **Real-Time Streaming Responses**: Fast, token-by-token response streaming using Server-Sent Events (SSE).
 
@@ -20,14 +20,13 @@ BioVerse is a specialized AI research assistant powered by Retrieval-Augmented G
 ```
 BioVerse/
 ├── backend/
-│   ├── data/                 # Local SQLite database & vector store (auto-generated)
 │   ├── pipeline/
 │   │   ├── sources/          # Europe PMC, arXiv, and direct PDF ingestors
 │   │   ├── chunker.py        # Recursive token-aware document chunking
 │   │   ├── embedder.py       # Batched vector embedding generator
 │   │   ├── extractor.py      # PDF text extraction with PyMuPDF
 │   │   ├── scraper.py        # Ingestion orchestrator & candidate buffer
-│   │   └── store.py          # Local SQLite vector database
+│   │   └── store.py          # Supabase pgvector database adapter
 │   ├── rag/
 │   │   ├── generator.py      # Multi-provider streaming LLM answer generator
 │   │   ├── prompt.py         # Grounded prompt templates & persona

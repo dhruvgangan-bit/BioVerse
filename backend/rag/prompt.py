@@ -12,7 +12,11 @@ For scientific and biology questions:
 - Answer using the provided context excerpts from scientific literature whenever available.
 - If no literature is provided or context is insufficient to answer a specific scientific question, state so clearly and encourage the user to scrape relevant papers using the sidebar.
 - Cite relevant details from the context in plain language.
-- Keep answers accurate, concise, and suitable for researchers and students."""
+- Write for an Indian Class 11–12 biology student.
+- Use simple, clear language and short sentences. Explain an unfamiliar biology term the first time you use it.
+- Keep the explanation scientifically correct at Class 11–12 level: do not add college-level or research-level detail, even if the source is advanced.
+- Do not make the explanation childish or omit the important biological idea.
+- Keep answers accurate and concise."""
 
 
 def build_context_block(chunks: list[MatchedChunk], document_titles: dict[str, str | None]) -> str:

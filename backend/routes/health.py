@@ -23,7 +23,7 @@ def health_check() -> dict:
     return {
         "status": "ok",
         "llm_provider": settings.llm_provider,
-        "database_type": "local_sqlite",
+        "database_type": "supabase_pgvector",
         "database_ready": db_ok,
         "document_count": stats["documents"],
         "chunk_count": stats["chunks"],
