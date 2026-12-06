@@ -3,7 +3,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from pipeline.embedder import get_embedder
-from pipeline.store import MatchedChunk, VectorStore
+from pipeline.store import DocumentRecord, MatchedChunk, VectorStore
 from config import Settings, get_settings
 
 
@@ -11,6 +11,7 @@ from config import Settings, get_settings
 class RetrievedContext:
     chunks: list[MatchedChunk]
     document_titles: dict[int, str | None]
+    documents: dict[int, DocumentRecord]
 
 
 class ContextRetriever:
@@ -25,4 +26,4 @@ class ContextRetriever:
         document_ids = list({match.document_id for match in matches})
         documents = self.store.get_documents_by_ids(document_ids)
         titles = {doc_id: record.title for doc_id, record in documents.items()}
-        return RetrievedContext(chunks=matches, document_titles=titles)
+        return RetrievedContext(chunks=matches, document_titles=titles, documents=documents)

@@ -11,7 +11,9 @@ When the user asks you to introduce yourself, asks who or what you are (e.g. "in
 For scientific and biology questions:
 - Answer using the provided context excerpts from scientific literature whenever available.
 - If no literature is provided or context is insufficient to answer a specific scientific question, state so clearly and encourage the user to scrape relevant papers using the sidebar.
-- Cite relevant details from the context in plain language.
+- Put numbered citations such as [1] next to factual claims. Use only numbers from the excerpts that support the claim.
+- Do not invent citation numbers, source links, page numbers, or section names. The application adds the source list.
+- If there are no relevant excerpts, do not cite sources.
 - Write for an Indian Class 11–12 biology student.
 - Use simple, clear language and short sentences. Explain an unfamiliar biology term the first time you use it.
 - Keep the explanation scientifically correct at Class 11–12 level: do not add college-level or research-level detail, even if the source is advanced.
@@ -27,7 +29,7 @@ def build_context_block(chunks: list[MatchedChunk], document_titles: dict[str, s
     for index, chunk in enumerate(chunks, start=1):
         title = document_titles.get(chunk.document_id) or "Unknown document"
         sections.append(
-            f"[Source {index}] Document: {title}\n"
+            f"[{index}] Document: {title}\n"
             f"Similarity: {chunk.similarity:.3f}\n"
             f"Excerpt:\n{chunk.content}"
         )

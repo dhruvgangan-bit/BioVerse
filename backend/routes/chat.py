@@ -9,6 +9,7 @@ from pydantic import BaseModel, Field
 from sse_starlette.sse import EventSourceResponse
 
 from config import get_settings
+from rag.citations import source_list
 from rag.generator import AnswerGenerator
 from rag.retriever import ContextRetriever
 from security.rate_limit import SlidingWindowRateLimiter, enforce_rate_limit
@@ -35,12 +36,18 @@ async def chat_stream(payload: ChatRequest, request: Request) -> EventSourceResp
 
             context = await asyncio.to_thread(retriever.retrieve, payload.question)
 
+            answer = []
             async for token in generator.stream_answer_async(
                 payload.question,
                 context.chunks,
                 context.document_titles,
             ):
+                answer.append(token)
                 yield {"data": json.dumps({"token": token})}
+
+            sources = source_list("".join(answer), context.chunks, context.documents)
+            if sources:
+                yield {"data": json.dumps({"token": sources})}
 
             yield {"data": json.dumps({"done": True})}
         except Exception as exc:  # noqa: BLE001 - stream error to client
