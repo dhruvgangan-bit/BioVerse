@@ -1,4 +1,6 @@
 import unittest
+from hashlib import sha256
+from unittest.mock import patch
 
 from pipeline.store import DocumentRecord, MatchedChunk
 from rag.citations import source_list
@@ -30,6 +32,27 @@ class CitationTests(unittest.TestCase):
         self.assertIn("[1] [First book]", result)
         self.assertIn("[2] [Second book]", result)
         self.assertNotIn("[9]", result)
+
+    def test_prints_publisher_section_and_start_page_for_matching_chunk(self):
+        self.documents[1].source = "manual_markdown"
+        digest = sha256(self.chunks[0].content.encode()).hexdigest()
+        index = {
+            "one": {
+                "sections": [
+                    {"section": "2.2 Light Stage", "url": "https://example.com/light-stage", "section_start_page": 30},
+                    {"section": "2.3 Enzymatic Stage"},
+                ],
+                "chunks": {digest: [0, 1]},
+            }
+        }
+        with patch("rag.citations._section_index", return_value=index):
+            result = source_list("An explanation [1].", self.chunks, self.documents)
+            self.assertIn("[2.2 Light Stage](https://example.com/light-stage) (section starts on p. 30)", result)
+            self.assertIn("; 2.3 Enzymatic Stage", result)
+            self.chunks[0].content = "different edition"
+            result = source_list("An explanation [1].", self.chunks, self.documents)
+            self.assertIn("[First book](https://example.com/one)", result)
+            self.assertNotIn("Light Stage", result)
 
     def test_rejects_unsafe_urls_and_ignores_existing_markdown_links(self):
         self.documents[1].url = "javascript:alert(1)"
