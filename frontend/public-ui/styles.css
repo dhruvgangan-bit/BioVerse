@@ -16,6 +16,7 @@
   --placeholder: #8A8A95;
   --accent: #2DD4BF;
   --accent-soft: #2DD4BF14;
+  --helix-opacity: .35;
   --column: 760px;
   --meta-size: max(14px, .875rem);
 }
@@ -32,6 +33,7 @@
   --placeholder: #6B6B76;
   --accent: #0F766E;
   --accent-soft: #0F766E14;
+  --helix-opacity: .25;
 }
 
 @media (prefers-color-scheme: light) {
@@ -47,6 +49,7 @@
     --placeholder: #6B6B76;
     --accent: #0F766E;
     --accent-soft: #0F766E14;
+    --helix-opacity: .25;
   }
 }
 
@@ -205,15 +208,23 @@ button:disabled { cursor: default; }
 .column { width: min(100%, var(--column)); margin-inline: auto; }
 
 .hero {
+  --helix-width: min(26%, 300px);
   position: relative;
   isolation: isolate;
   display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--helix-width);
   min-height: 100%;
-  align-content: center;
-  text-align: center;
-  padding: 36px 18px 44px;
+  align-items: center;
 }
-.hero::before {
+.hero-copy {
+  position: relative;
+  isolation: isolate;
+  width: min(100%, var(--column));
+  margin-inline: auto;
+  padding: 36px 18px 44px;
+  text-align: center;
+}
+.hero-copy::before {
   content: "";
   position: absolute;
   z-index: -1;
@@ -233,6 +244,52 @@ button:disabled { cursor: default; }
   text-wrap: balance;
 }
 .hero p { margin-top: 14px; font-size: 1.05rem; color: var(--muted); }
+
+@property --helix-phase {
+  syntax: "<angle>";
+  inherits: true;
+  initial-value: 0deg;
+}
+.hero-helix {
+  position: absolute;
+  z-index: -1;
+  inset-block: 0;
+  inset-inline-end: 0;
+  width: var(--helix-width);
+  height: 100%;
+  color: var(--accent);
+  opacity: var(--helix-opacity);
+  pointer-events: none;
+  mask-image: linear-gradient(transparent, #000 19%, #000 81%, transparent);
+}
+.hero:not([hidden]) .hero-helix {
+  animation: helix-turn 24s linear infinite;
+}
+@keyframes helix-turn {
+  to { --helix-phase: 360deg; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero:not([hidden]) .hero-helix { animation: none; }
+}
+.helix-row {
+  --angle: calc(var(--row) * 11.25deg + var(--helix-phase));
+  --row-y: calc(var(--row) * 7.5px);
+  --offset: calc(111px * cos(var(--angle)));
+  --next-offset: calc(111px * cos(var(--angle) + 11.25deg));
+}
+.helix-strand, .helix-rung {
+  vector-effect: non-scaling-stroke;
+}
+.helix-strand {
+  --direction: 1;
+  --slope: calc((var(--next-offset) - var(--offset)) * var(--direction));
+  transform: translate(calc(150px + var(--offset) * var(--direction)), var(--row-y))
+    skewX(atan2(var(--slope), 7.5px));
+}
+.helix-strand-opposite { --direction: -1; }
+.helix-rung {
+  transform: translate(150px, var(--row-y)) scaleX(calc(111 * cos(var(--angle))));
+}
 
 .conversation { display: grid; gap: 32px; padding: 40px 20px; }
 .message { min-width: 0; overflow-wrap: anywhere; }
@@ -307,7 +364,7 @@ button:disabled { cursor: default; }
   .choices { gap: 0; padding: 2px; }
   .chat { height: auto; min-height: 46dvh; grid-template-rows: minmax(0, 1fr) auto; }
   .viewport { overflow: visible; }
-  .hero { padding: 32px 14px; }
+  .hero-copy { padding: 32px 8px 32px 14px; }
   .composer-shell { position: sticky; bottom: 0; padding-inline: 12px; }
   .conversation { padding: 26px 16px; }
 }
