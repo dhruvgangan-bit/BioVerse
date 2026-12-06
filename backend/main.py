@@ -10,14 +10,13 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from config import get_settings
+from pipeline.store import VectorStore
 from routes.chat import router as chat_router
-from routes.documents import router as documents_router
 from routes.health import router as health_router
-from routes.scrape import router as scrape_router
 
 app = FastAPI(
     title="BioVerse RAG Backend",
-    description="Biomedical PDF ingestion, vector search, and streaming Q&A",
+    description="Biomedical literature search and streaming Q&A",
     version="0.1.0",
 )
 
@@ -27,14 +26,12 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origin_list,
     allow_credentials=False,
-    allow_methods=["GET", "POST", "DELETE", "OPTIONS"],
+    allow_methods=["GET", "POST", "OPTIONS"],
     allow_headers=["Content-Type"],
 )
 
 app.include_router(health_router)
-app.include_router(scrape_router)
 app.include_router(chat_router)
-app.include_router(documents_router)
 
 
 @app.middleware("http")
@@ -47,13 +44,17 @@ async def add_security_headers(request, call_next):
     return response
 
 
+@app.get("/api/library/stats")
+def library_stats() -> dict[str, int]:
+    return VectorStore(settings).get_stats()
+
+
 @app.get("/")
 def root() -> dict:
     return {
         "service": "BioGPT RAG Backend",
         "endpoints": {
             "health": "/health",
-            "scrape": "POST /api/scrape",
             "chat": "POST /api/chat",
         },
     }

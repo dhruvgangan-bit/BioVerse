@@ -5,6 +5,7 @@ COPY backend/requirements.txt /tmp/backend-requirements.txt
 COPY frontend/requirements.txt /tmp/frontend-requirements.txt
 RUN pip install --no-cache-dir -r /tmp/backend-requirements.txt -r /tmp/frontend-requirements.txt
 COPY backend/ backend/
-COPY frontend/ frontend/
+COPY frontend/app.py frontend/app.py
+COPY frontend/.streamlit/config.toml frontend/.streamlit/config.toml
 COPY run_hosted.py .
 CMD ["python", "run_hosted.py"]

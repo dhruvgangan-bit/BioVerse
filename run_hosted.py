@@ -9,9 +9,6 @@ import time
 
 
 def main() -> int:
-    if not os.environ.get("BIOVERSE_ACCESS_CODE", "").strip():
-        raise SystemExit("Set BIOVERSE_ACCESS_CODE before hosting BioVerse.")
-
     root = Path(__file__).resolve().parent
     port = os.environ.get("PORT", "10000")
     processes = []

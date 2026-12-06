@@ -17,8 +17,6 @@ st.set_page_config(
 st.markdown(
     """
     <style>
-    /* Hide default Streamlit multi-page sidebar navigation */
-    [data-testid="stSidebarNav"] { display: none !important; }
     .main { background-color: #0b0f19; }
     .stApp { background-color: #0b0f19; color: #e6edf3; }
     .stChatMessage { border-radius: 12px; margin-bottom: 12px; }
@@ -53,14 +51,13 @@ def backend_error_message(response: requests.Response) -> str:
     return f"Backend error ({response.status_code}): {detail or 'Request failed'}"
 
 
-def fetch_documents() -> Dict:
+def fetch_library_stats() -> Dict:
     try:
-        res = requests.get(f"{BACKEND_URL}/api/documents", timeout=CONNECT_TIMEOUT_SECONDS)
-        if res.ok:
-            return res.json()
-        return {"documents": [], "stats": {"documents": 0, "chunks": 0, "total_words": 0}}
-    except Exception:
-        return {"documents": [], "stats": {"documents": 0, "chunks": 0, "total_words": 0}}
+        res = requests.get(f"{BACKEND_URL}/api/library/stats", timeout=CONNECT_TIMEOUT_SECONDS)
+        res.raise_for_status()
+        return res.json()
+    except (requests.RequestException, ValueError):
+        return {"documents": 0, "chunks": 0, "total_words": 0}
 
 
 def send_message(question: str) -> Optional[Dict]:
@@ -89,14 +86,10 @@ with st.sidebar:
     st.title("🧬 BioVerse")
     st.caption("AI Biology & Medical Research Assistant")
 
-    st.write("")
-    st.page_link("pages/1_📄_Scraper.py", label="Admin")
-
     st.write("---")
 
     # Live Storage Status in Sidebar
-    doc_data = fetch_documents()
-    stats = doc_data.get("stats", {"documents": 0, "chunks": 0, "total_words": 0})
+    stats = fetch_library_stats()
     st.markdown(
         f"""
         <div class="sidebar-stats">
