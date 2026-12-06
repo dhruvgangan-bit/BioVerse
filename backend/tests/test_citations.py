@@ -25,6 +25,12 @@ class CitationTests(unittest.TestCase):
         self.assertEqual(source_list("Unknown [9].", self.chunks, self.documents), "")
         self.assertEqual(source_list("Missing [1].", self.chunks, {}), "")
 
+    def test_lists_both_sources_in_a_grouped_citation(self):
+        result = source_list("An explanation [1, 2, 9].", self.chunks, self.documents)
+        self.assertIn("[1] [First book]", result)
+        self.assertIn("[2] [Second book]", result)
+        self.assertNotIn("[9]", result)
+
     def test_rejects_unsafe_urls_and_ignores_existing_markdown_links(self):
         self.documents[1].url = "javascript:alert(1)"
         self.assertEqual(source_list("A claim [1].", self.chunks, self.documents), "")

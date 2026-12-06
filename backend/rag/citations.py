@@ -8,7 +8,8 @@ from pipeline.store import DocumentRecord, MatchedChunk
 
 def source_list(answer: str, chunks: list[MatchedChunk], documents: dict[int, DocumentRecord]) -> str:
     """Build links for source numbers actually cited in the answer."""
-    cited_numbers = set(re.findall(r"(?<![\[\\])\[([0-9]+)\](?!\()", answer))
+    markers = re.findall(r"(?<![\[\\])\[([0-9]+(?:[ \t]*,[ \t]*[0-9]+)*)\](?!\()", answer)
+    cited_numbers = {number.strip() for marker in markers for number in marker.split(",")}
     lines = []
     for number, chunk in enumerate(chunks, start=1):
         if str(number) not in cited_numbers:
