@@ -95,8 +95,6 @@ with st.sidebar:
         <div class="sidebar-stats">
             <div style="font-size: 13px; font-weight: 600; color: #a0aec0; margin-bottom: 6px;">📊 KNOWLEDGE BASE</div>
             <div style="font-size: 14px; color: #e2e8f0;">📄 <b>{stats.get('documents', 0)}</b> Stored Papers</div>
-            <div style="font-size: 14px; color: #e2e8f0;">🧩 <b>{stats.get('chunks', 0)}</b> Indexed Chunks</div>
-            <div style="font-size: 14px; color: #e2e8f0;">📝 <b>{stats.get('total_words', 0):,}</b> Words</div>
         </div>
         """,
         unsafe_allow_html=True,
