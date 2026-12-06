@@ -13,7 +13,6 @@ const send = composer.querySelector('button');
 const conversation = $('conversation');
 const viewport = $('viewport');
 const announcement = $('announcement');
-const sourceHeader = '\n\n**Sources**\n\n';
 let activeRequest;
 
 for (const group of document.querySelectorAll('.choices')) {
@@ -43,41 +42,6 @@ function nearConversationEnd() {
 
 function showLatest(message) {
   message.scrollIntoView({ block: 'end' });
-}
-
-function renderSources(sourceText, assistant) {
-  const parsed = document.createElement('template');
-  parsed.innerHTML = markdown.render(sourceText);
-  const group = document.createElement('div');
-  group.className = 'sources';
-  group.setAttribute('role', 'group');
-  group.setAttribute('aria-label', 'Sources');
-
-  for (const item of parsed.content.querySelectorAll('li')) {
-    const link = item.querySelector('a[href]');
-    if (!link) continue;
-
-    const source = document.createElement('div');
-    source.className = 'source';
-    const marker = item.firstChild;
-    const number = marker?.textContent.match(/^\s*\[(\d+)\]/)?.[1];
-    if (number) marker.remove();
-    link.className = 'source-chip';
-    link.setAttribute('aria-label', 'Source ' + (number ? number + ': ' : '') + link.textContent);
-    link.prepend($('source-icon').content.cloneNode(true));
-    source.append(link);
-
-    const details = document.createElement('span');
-    details.className = 'source-details';
-    const firstDetail = item.firstChild;
-    if (firstDetail?.nodeType === Node.TEXT_NODE) {
-      firstDetail.textContent = firstDetail.textContent.replace(/^\s*[—·]\s*/, '');
-    }
-    details.append(...item.childNodes);
-    if (details.textContent.trim()) source.append(details);
-    group.append(source);
-  }
-  if (group.childElementCount) assistant.append(group);
 }
 
 async function* readEvents(body) {
@@ -160,7 +124,6 @@ composer.addEventListener('submit', async (event) => {
   showLatest(user);
 
   let answerText = '';
-  let sourceText = '';
   let complete = false;
   try {
     const response = await fetch('/api/chat', {
@@ -183,20 +146,13 @@ composer.addEventListener('submit', async (event) => {
         break;
       }
       if (typeof data.token !== 'string') continue;
-      if (data.token.startsWith(sourceHeader)) {
-        sourceText += data.token.slice(sourceHeader.length);
-      } else {
-        const follow = nearConversationEnd();
-        answerText += data.token;
-        loader.remove();
-        answer.innerHTML = markdown.render(answerText);
-        if (follow) showLatest(assistant);
-      }
+      const follow = nearConversationEnd();
+      answerText += data.token;
+      loader.remove();
+      answer.innerHTML = markdown.render(answerText);
+      if (follow) showLatest(assistant);
     }
     if (!complete) throw new Error('The answer stream ended early. Please try again.');
-    const follow = nearConversationEnd();
-    if (sourceText) renderSources(sourceText, assistant);
-    if (follow) showLatest(assistant);
     announcement.textContent = 'Answer ready. ' + answer.textContent.trim();
   } catch (error) {
     if (request.signal.aborted) return;
