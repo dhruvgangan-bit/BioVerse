@@ -55,3 +55,4 @@ Thumbs.db
 # Logs & Temporary files
 *.log
 scratch/
+frontend/public-ui/node_modules/

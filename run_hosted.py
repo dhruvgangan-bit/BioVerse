@@ -1,46 +1,48 @@
-"""Run the existing BioVerse app behind a single public port."""
+"""Serve the public BioVerse interface and its existing chat API."""
 
 import os
 from pathlib import Path
-import signal
-import subprocess
 import sys
-import time
+
+from fastapi import FastAPI
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
+import uvicorn
 
 
-def main() -> int:
+def main() -> None:
     root = Path(__file__).resolve().parent
-    port = os.environ.get("PORT", "10000")
-    processes = []
+    web_root = root / "frontend" / "public-ui" / "dist"
+    backend = root / "backend"
+    sys.path.insert(0, str(backend))
+    os.chdir(backend)
 
-    def stop(*_args):
-        raise SystemExit(0)
+    from main import add_security_headers, library_stats
+    from routes.chat import router as chat_router
 
-    signal.signal(signal.SIGTERM, stop)
-    try:
-        processes.append(subprocess.Popen(
-            [sys.executable, "-m", "uvicorn", "main:app", "--host", "127.0.0.1", "--port", "8000"],
-            cwd=root / "backend",
-        ))
-        processes.append(subprocess.Popen(
-            [sys.executable, "-m", "streamlit", "run", "app.py", "--server.address=0.0.0.0",
-             f"--server.port={port}", "--server.enableCORS=true", "--server.enableXsrfProtection=true"],
-            cwd=root / "frontend",
-        ))
-        while all(process.poll() is None for process in processes):
-            time.sleep(0.25)
-        return 1
-    finally:
-        for process in processes:
-            if process.poll() is None:
-                process.terminate()
-        for process in processes:
-            try:
-                process.wait(timeout=4)
-            except subprocess.TimeoutExpired:
-                process.kill()
-                process.wait()
+    app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
+    app.middleware("http")(add_security_headers)
+    app.include_router(chat_router)
+    app.add_api_route("/api/library/stats", library_stats, methods=["GET"])
+    app.mount("/assets", StaticFiles(directory=web_root), name="assets")
+
+    @app.get("/")
+    def public_chat() -> FileResponse:
+        return FileResponse(web_root / "index.html", headers={
+            "Cache-Control": "no-cache",
+            "Content-Security-Policy": (
+                "default-src 'self'; style-src 'self' 'unsafe-inline'; "
+                "object-src 'none'; base-uri 'none'; frame-ancestors 'none'"
+            ),
+        })
+
+    # The existing Render service already checks this path.
+    @app.get("/_stcore/health")
+    def health() -> dict[str, str]:
+        return {"status": "ok"}
+
+    uvicorn.run(app, host="0.0.0.0", port=int(os.environ.get("PORT", "10000")))
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    main()
