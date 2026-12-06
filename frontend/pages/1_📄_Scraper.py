@@ -14,6 +14,7 @@ st.set_page_config(
 )
 
 require_access()
+st.markdown("[Back to public chat](/)")
 
 # Custom Dark Theme Styling
 st.markdown(

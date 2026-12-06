@@ -4,7 +4,6 @@ from typing import Dict, List, Optional
 
 import requests
 import streamlit as st
-from access import require_access
 
 # Page configuration
 st.set_page_config(
@@ -13,8 +12,6 @@ st.set_page_config(
     layout="wide",
     initial_sidebar_state="expanded",
 )
-
-require_access()
 
 # Custom Dark Theme Styling
 st.markdown(
@@ -32,25 +29,6 @@ st.markdown(
         padding: 12px;
         margin-top: 10px;
         margin-bottom: 15px;
-    }
-    .scraper-btn-link {
-        display: block;
-        text-align: center;
-        padding: 11px 16px;
-        background: linear-gradient(135deg, #1e3a5f 0%, #2b6cb0 100%);
-        color: #ffffff !important;
-        border-radius: 8px;
-        text-decoration: none !important;
-        font-weight: 600;
-        font-size: 14px;
-        margin-top: 8px;
-        margin-bottom: 14px;
-        box-shadow: 0 2px 6px rgba(0,0,0,0.3);
-        transition: all 0.2s ease;
-    }
-    .scraper-btn-link:hover {
-        background: linear-gradient(135deg, #2b6cb0 0%, #3182ce 100%);
-        box-shadow: 0 4px 10px rgba(0,0,0,0.4);
     }
     </style>
     """,
@@ -112,15 +90,7 @@ with st.sidebar:
     st.caption("AI Biology & Medical Research Assistant")
 
     st.write("")
-    # Single new-tab button named "📄 Scraper & Library"
-    st.markdown(
-        """
-        <a href="/Scraper" target="_self" class="scraper-btn-link">
-            📄 Scraper & Library ↗
-        </a>
-        """,
-        unsafe_allow_html=True,
-    )
+    st.page_link("pages/1_📄_Scraper.py", label="Admin")
 
     st.write("---")
 
