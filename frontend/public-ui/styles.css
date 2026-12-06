@@ -112,9 +112,9 @@ button:disabled { cursor: default; }
   background: var(--surface);
 }
 .brand-logo:hover {
-  border-color: var(--accent);
-  background: var(--accent);
-  box-shadow: 0 0 0 3px var(--accent-soft), 0 0 16px var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 32%, var(--border));
+  background: color-mix(in srgb, var(--accent) 6%, var(--surface));
+  box-shadow: 0 0 6px var(--accent-soft);
 }
 .brand img { display: block; border-radius: 10px; }
 .brand-name { align-self: end; }
