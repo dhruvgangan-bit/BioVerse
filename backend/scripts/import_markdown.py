@@ -11,7 +11,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from config import get_settings
 from pipeline.chunker import chunk_text
-from pipeline.embedder import GeminiEmbedder
+from pipeline.embedder import get_embedder
 from pipeline.store import VectorStore
 
 
@@ -43,7 +43,7 @@ def import_markdown(
         raise ValueError("This source is already in Supabase")
 
     print(f"Creating embeddings for {len(chunks)} chunks...", flush=True)
-    embeddings = GeminiEmbedder(settings).embed_batch(
+    embeddings = get_embedder(settings).embed_batch(
         [chunk.content for chunk in chunks],
         batch_size=20,
     )

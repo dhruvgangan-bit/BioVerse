@@ -1,6 +1,5 @@
 from functools import lru_cache
-
-from functools import lru_cache
+from typing import Literal
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -14,7 +13,7 @@ class Settings(BaseSettings):
     gemini_api_key: str = ""
     groq_api_key: str = ""
 
-    llm_provider: str = "gemini"  # "gemini" | "groq"
+    llm_provider: str = "gemini"  # "gemini" | "groq" | "cloudflare"
 
     chunk_size_words: int = 500
     chunk_overlap_words: int = 50
@@ -23,9 +22,14 @@ class Settings(BaseSettings):
 
     embedding_model: str = "gemini-embedding-001"
     embedding_dimensions: int = 768
+    embedding_provider: Literal["gemini", "cloudflare"] = "gemini"
+    cloudflare_account_id: str = ""
+    cloudflare_api_token: str = ""
+    bge_m3_similarity_threshold: float = 0.5
 
     groq_model: str = "llama-3.3-70b-versatile"
     gemini_model: str = "gemini-3.6-flash"
+    cloudflare_answer_model: str = "@cf/google/gemma-4-26b-a4b-it"
 
     scrape_max_papers: int = 5
     request_timeout_seconds: float = 60.0

@@ -56,10 +56,10 @@ async def scrape_documents(payload: ScrapeRequest, request: Request) -> ScrapeRe
         )
 
     settings = get_settings()
-    if not settings.gemini_api_key:
-        raise HTTPException(status_code=500, detail="GEMINI_API_KEY is required for embeddings")
-
-    orchestrator = ScraperOrchestrator(settings)
+    try:
+        orchestrator = ScraperOrchestrator(settings)
+    except ValueError as exc:
+        raise HTTPException(status_code=500, detail=str(exc)) from exc
     result = await orchestrator.run(
         query=payload.query,
         urls=payload.urls,

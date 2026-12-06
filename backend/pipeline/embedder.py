@@ -1,9 +1,56 @@
 from __future__ import annotations
 
+from math import isfinite
+
+import httpx
 from google import genai
 from google.genai import types
 
 from config import Settings, get_settings
+
+
+class CloudflareEmbedder:
+    model = "@cf/baai/bge-m3"
+    dimensions = 1024
+
+    def __init__(self, settings: Settings) -> None:
+        if not settings.cloudflare_account_id or not settings.cloudflare_api_token:
+            raise ValueError("CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN are required for BGE-M3")
+        self.url = (
+            "https://api.cloudflare.com/client/v4/accounts/"
+            f"{settings.cloudflare_account_id}/ai/v1/embeddings"
+        )
+        self.headers = {"Authorization": f"Bearer {settings.cloudflare_api_token}"}
+        self.timeout = settings.request_timeout_seconds
+
+    def embed_query(self, query: str) -> list[float]:
+        return self.embed_batch([query])[0]
+
+    def embed_batch(self, texts: list[str], batch_size: int = 16) -> list[list[float]]:
+        vectors: list[list[float]] = []
+        with httpx.Client(timeout=self.timeout, headers=self.headers) as client:
+            for start in range(0, len(texts), batch_size):
+                batch = texts[start:start + batch_size]
+                response = client.post(self.url, json={"model": self.model, "input": batch})
+                if response.status_code == 429:
+                    raise RuntimeError("Cloudflare embedding limit reached. Try again later.")
+                if response.is_error:
+                    raise RuntimeError(f"Cloudflare embedding request failed (HTTP {response.status_code})")
+                items = sorted(response.json().get("data", []), key=lambda item: item["index"])
+                if [item["index"] for item in items] != list(range(len(batch))):
+                    raise RuntimeError("Cloudflare returned an incomplete embedding batch")
+                for item in items:
+                    vector = item["embedding"]
+                    if len(vector) != self.dimensions or not all(isfinite(value) for value in vector):
+                        raise RuntimeError("Cloudflare returned an invalid BGE-M3 vector")
+                    vectors.append(vector)
+        return vectors
+
+
+def get_embedder(settings: Settings) -> GeminiEmbedder | CloudflareEmbedder:
+    if settings.embedding_provider == "cloudflare":
+        return CloudflareEmbedder(settings)
+    return GeminiEmbedder(settings)
 
 
 class GeminiEmbedder:

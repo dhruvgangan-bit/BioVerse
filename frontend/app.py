@@ -4,6 +4,7 @@ from typing import Dict, List, Optional
 
 import requests
 import streamlit as st
+from access import require_access
 
 # Page configuration
 st.set_page_config(
@@ -12,6 +13,8 @@ st.set_page_config(
     layout="wide",
     initial_sidebar_state="expanded",
 )
+
+require_access()
 
 # Custom Dark Theme Styling
 st.markdown(
@@ -112,7 +115,7 @@ with st.sidebar:
     # Single new-tab button named "📄 Scraper & Library"
     st.markdown(
         """
-        <a href="/Scraper" target="_blank" class="scraper-btn-link">
+        <a href="/Scraper" target="_self" class="scraper-btn-link">
             📄 Scraper & Library ↗
         </a>
         """,

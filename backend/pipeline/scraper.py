@@ -6,7 +6,7 @@ from dataclasses import dataclass, field
 
 from config import Settings, get_settings
 from pipeline.chunker import chunk_text
-from pipeline.embedder import GeminiEmbedder
+from pipeline.embedder import get_embedder
 from pipeline.extractor import extract_text_from_pdf
 from pipeline.sources.arxiv import ArxivSource, PDFSourceResult
 from pipeline.sources.manual import ManualURLSource
@@ -40,7 +40,7 @@ class ScraperOrchestrator:
     def __init__(self, settings: Settings | None = None) -> None:
         self.settings = settings or get_settings()
         self.store = VectorStore(self.settings)
-        self.embedder = GeminiEmbedder(self.settings)
+        self.embedder = get_embedder(self.settings)
         self.arxiv = ArxivSource(self.settings)
         self.pmc = PMCSource(self.settings)
         self.manual = ManualURLSource(self.settings)

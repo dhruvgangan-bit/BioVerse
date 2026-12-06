@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from pipeline.embedder import GeminiEmbedder
+from pipeline.embedder import get_embedder
 from pipeline.store import MatchedChunk, VectorStore
 from config import Settings, get_settings
 
@@ -17,7 +17,7 @@ class ContextRetriever:
     def __init__(self, settings: Settings | None = None) -> None:
         self.settings = settings or get_settings()
         self.store = VectorStore(self.settings)
-        self.embedder = GeminiEmbedder(self.settings)
+        self.embedder = get_embedder(self.settings)
 
     def retrieve(self, question: str) -> RetrievedContext:
         query_embedding = self.embedder.embed_query(question)

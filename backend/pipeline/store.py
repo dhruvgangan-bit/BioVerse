@@ -100,13 +100,14 @@ class VectorStore:
         if not chunks:
             return 0
 
+        column = "embedding_bge_m3" if self.settings.embedding_provider == "cloudflare" else "embedding"
         rows = [
             {
                 "document_id": document_id,
                 "chunk_index": chunk["chunk_index"],
                 "content": chunk["content"],
                 "word_count": chunk["word_count"],
-                "embedding": chunk["embedding"],
+                column: chunk["embedding"],
             }
             for chunk in chunks
         ]
@@ -123,15 +124,19 @@ class VectorStore:
         top_k: int | None = None,
         threshold: float | None = None,
     ) -> list[MatchedChunk]:
+        use_bge = self.settings.embedding_provider == "cloudflare"
+        default_threshold = (
+            self.settings.bge_m3_similarity_threshold if use_bge else self.settings.rag_similarity_threshold
+        )
         response = self.client.rpc(
-            "match_chunks",
+            "match_chunks_bge_m3" if use_bge else "match_chunks",
             {
                 "query_embedding": query_embedding,
                 "match_count": top_k or self.settings.rag_top_k,
                 "match_threshold": (
                     threshold
                     if threshold is not None
-                    else self.settings.rag_similarity_threshold
+                    else default_threshold
                 ),
             },
         ).execute()

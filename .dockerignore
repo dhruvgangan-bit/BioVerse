@@ -1,0 +1,12 @@
+**
+!Dockerfile
+!run_hosted.py
+!backend/
+!backend/**
+!frontend/
+!frontend/**
+**/.env*
+**/.venv
+**/__pycache__
+**/*.pyc
+backend/data

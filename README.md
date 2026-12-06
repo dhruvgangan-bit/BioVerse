@@ -12,7 +12,24 @@ BioVerse is an AI biology study helper for students in India, including Class 11
 
 The model is prompted to use retrieved material and cite it in plain language, but citations are not yet a reliable linked source list. Check answers against the original sources. Accurate page and section citations are planned.
 
-The existing frontend is a Streamlit prototype. A Next.js app with a 3D viewer is planned, but is not present in this repository yet. The AI will only control pre-built viewer actions; it will not generate 3D models.
+The Streamlit prototype runs the existing chat. The Next.js browser demo in `web/` shows sample study questions and references. A 3D viewer is planned, with the AI controlling pre-built viewer actions.
+
+## Hosted prototype and testing
+
+The first hosted milestone is a static demo with sample answers. It needs no API keys or running backend. In Cloudflare Pages, set the root directory to `web`, the build command to `npm run build`, and the output directory to `out`. For a manual deploy, run `npm ci` and `npm run build` from `web`, then use Cloudflare Pages Direct Upload with the generated `web/out` folder. Check that the three topic buttons show their own answers and references on the hosted link.
+
+Before enabling live chat for school students, choose both an embedding service and an answer service whose terms permit the intended audience. The current Gemini developer API terms prohibit use in apps aimed at or likely to be used by under-18s, including when Gemini is only used for search embeddings. Keep the existing Supabase content and check whether a replacement embedding model requires rebuilding the search index before migration.
+
+1. **Deploy BioVerse and share a browser link.** Build and deploy the Next.js frontend and FastAPI backend from the repository. Connect them to the existing Supabase project and keep API keys on the hosted backend. Give testers a stable HTTPS link. Verify from another device with both local servers stopped that chat returns an answer with sources.
+2. **Prepare for a small, invite-only test.** Check the active Gemini and answer-provider quotas. Measure token use for typical questions and test four simultaneous users before sharing the link. Set per-tester limits based on measured usage, pace Markdown imports so they do not crowd out chat, and show a clear message when a provider quota is reached.
+3. **Add a suggestions system later.** Once the more developed prototype is ready, let testers submit suggestions from inside BioVerse.
+
+## Planned source workflow
+
+- **Standalone cleanup script.** Run it on a parsed Markdown (`.md`) file when the opening pages contain clutter. Preview where the main text starts, adjust the cut if needed, and save a cleaned copy. Keep the original file and retain the source title, author, link, and licence.
+- **Automatic import in Next.js.** Upload a finished `.md` file with its source details through **Upload final source**. The upload itself starts the import. The hosted FastAPI backend validates the metadata and licence, then uses the existing Markdown importer to chunk the text, create embeddings, and save the searchable chunks and source record in Supabase. Show **Importing**, **Ready**, **Already imported**, or a clear failure message. Make retries safe so interrupted or repeated uploads cannot create duplicate chunks.
+
+You decide when a file is ready to upload. The import accepts Markdown cleaned by hand or by the standalone script.
 
 ## Project structure
 
@@ -23,6 +40,7 @@ backend/                    FastAPI application
   routes/                   Health, chat, scrape and document endpoints
   scripts/import_markdown.py  Markdown source importer
 frontend/                   Streamlit chat and scraper/library prototype
+web/                        Next.js static study demo
 supabase/migrations/        Database schema and migration scripts
 ```
 
@@ -53,8 +71,10 @@ For a new Supabase database, run `supabase/migrations/001_init_pgvector.sql` in 
 Start the backend:
 
 ```cmd
-python -m uvicorn main:app --reload --port 8000
+python -m uvicorn main:app --host 127.0.0.1 --port 8000
 ```
+
+Restart the backend after editing Python files. Add `--reload` when you want automatic restarts during development.
 
 Leave this window open. Visit `http://localhost:8000/health` and check that `database_ready` is `true`. The `document_count` and `chunk_count` show what is in the configured Supabase project. API documentation is at `http://localhost:8000/docs`.
 

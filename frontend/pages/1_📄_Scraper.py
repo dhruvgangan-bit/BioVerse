@@ -3,6 +3,7 @@ from typing import Dict, List
 
 import requests
 import streamlit as st
+from access import require_access
 
 # Page configuration
 st.set_page_config(
@@ -11,6 +12,8 @@ st.set_page_config(
     layout="wide",
     initial_sidebar_state="collapsed",
 )
+
+require_access()
 
 # Custom Dark Theme Styling
 st.markdown(
