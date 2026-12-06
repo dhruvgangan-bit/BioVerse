@@ -250,17 +250,36 @@ button:disabled { cursor: default; }
   inherits: true;
   initial-value: 0deg;
 }
-.hero-helix {
+.helix-backdrop {
   position: absolute;
   z-index: -1;
   inset-block: 0;
   inset-inline-end: 0;
-  width: var(--helix-width);
-  height: 100%;
+  width: min(42%, 545px);
+  overflow: hidden;
+  pointer-events: none;
+  mask-image: linear-gradient(90deg, transparent, #000 23%, #000 92%, transparent),
+    linear-gradient(transparent, #000 17%, #000 80%, transparent);
+  mask-composite: intersect;
+}
+.helix-backdrop::before {
+  content: "";
+  position: absolute;
+  inset: 6% 10% 0 11%;
+  background: radial-gradient(ellipse, var(--accent-soft), transparent 68%);
+  transform: rotate(26deg);
+}
+.hero-helix {
+  position: absolute;
+  inset-block-start: -13%;
+  inset-inline-end: 15%;
+  width: min(65%, 390px);
+  height: 126%;
   color: var(--accent);
   opacity: var(--helix-opacity);
-  pointer-events: none;
-  mask-image: linear-gradient(transparent, #000 19%, #000 81%, transparent);
+  transform: rotate(26deg);
+  filter: drop-shadow(0 0 4px var(--accent));
+  mask-image: linear-gradient(transparent, #000 21%, #000 78%, transparent);
 }
 .hero:not([hidden]) .hero-helix {
   animation: helix-turn 24s linear infinite;
@@ -272,10 +291,10 @@ button:disabled { cursor: default; }
   .hero:not([hidden]) .hero-helix { animation: none; }
 }
 .helix-row {
-  --angle: calc(var(--row) * 11.25deg + var(--helix-phase));
+  --angle: calc(var(--row) * 8.4375deg + var(--helix-phase));
   --row-y: calc(var(--row) * 7.5px);
   --offset: calc(111px * cos(var(--angle)));
-  --next-offset: calc(111px * cos(var(--angle) + 11.25deg));
+  --next-offset: calc(111px * cos(var(--angle) + 8.4375deg));
 }
 .helix-strand, .helix-rung {
   vector-effect: non-scaling-stroke;
@@ -364,7 +383,9 @@ button:disabled { cursor: default; }
   .choices { gap: 0; padding: 2px; }
   .chat { height: auto; min-height: 46dvh; grid-template-rows: minmax(0, 1fr) auto; }
   .viewport { overflow: visible; }
+  .helix-backdrop { width: 35%; }
   .hero-copy { padding: 32px 8px 32px 14px; }
+  .hero-helix { inset-inline-end: 9%; width: 75%; transform: rotate(16deg); }
   .composer-shell { position: sticky; bottom: 0; padding-inline: 12px; }
   .conversation { padding: 26px 16px; }
 }
