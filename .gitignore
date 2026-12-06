@@ -55,3 +55,6 @@ Thumbs.db
 # Logs & Temporary files
 *.log
 scratch/
+
+# Personal project notes
+/BioVerse-Mind-Map.png
