@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en" data-theme="system" data-size="normal">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <title>Molecule Viewer · BioVerse</title>
+  <link rel="icon" href="/assets/logo.webp" type="image/webp">
+  <script src="/assets/preferences.js"></script>
+  <link rel="stylesheet" href="/assets/molecules.css?v=sidebar-1">
+  <script type="module" src="/assets/molecules.js?v=sidebar-1"></script>
+</head>
+<body class="molecule-page">
+  <!-- sidebar -->
+  <main class="molecule-main">
+    <h1>Molecule Viewer</h1>
+    <form id="molecule-search">
+      <label for="molecule-query">Search by molecule name or PubChem ID</label>
+      <div class="molecule-input-row">
+        <input id="molecule-query" type="search" maxlength="80" placeholder="e.g. glucose or 5793">
+        <button type="submit" class="molecule-primary">Search</button>
+      </div>
+      <div class="molecule-input-row">
+        <label for="molecule-choice">Study collection</label>
+        <select id="molecule-choice"></select>
+      </div>
+      <p id="molecule-search-status" role="status"></p>
+    </form>
+    <article id="molecule-card" class="molecule-card">
+      <header class="molecule-card-header">
+        <div>
+          <h2 id="molecule-name"></h2>
+          <p class="molecule-meta"><span id="molecule-formula"></span> · <a id="molecule-source">PubChem</a> · <span id="molecule-id"></span></p>
+        </div>
+        <fieldset id="molecule-modes" class="choices molecule-modes">
+          <legend class="sr-only">Structure view</legend>
+          <label><input type="radio" name="view" value="2d"><span>2D</span></label>
+          <label><input type="radio" name="view" value="3d"><span>3D</span></label>
+          <label><input type="radio" name="view" value="both"><span>Both</span></label>
+        </fieldset>
+      </header>
+      <div class="molecule-panels" id="molecule-panels">
+        <section id="molecule-2d" aria-labelledby="molecule-2d-title">
+          <h3 id="molecule-2d-title">2D structure</h3>
+          <img id="molecule-diagram" width="300" height="300" alt="">
+          <p id="molecule-image-error" role="status" hidden>Couldn’t load the diagram. Open the PubChem record above to see it.</p>
+        </section>
+        <section id="molecule-3d" aria-labelledby="molecule-3d-title" hidden>
+          <h3 id="molecule-3d-title">3D structure <small>Computed shape</small></h3>
+          <div id="molecule-canvas" class="molecule-canvas" aria-label="Interactive 3D structure"></div>
+          <div id="molecule-controls" class="molecule-controls" aria-label="3D view controls" role="group" hidden>
+            <button type="button" data-action="turn-left" aria-label="Rotate left">↶</button>
+            <button type="button" data-action="turn-right" aria-label="Rotate right">↷</button>
+            <button type="button" data-action="zoom-in" aria-label="Zoom in">+</button>
+            <button type="button" data-action="zoom-out" aria-label="Zoom out">−</button>
+            <button type="button" data-action="reset">Reset</button>
+          </div>
+          <p class="molecule-atom" id="molecule-atom" aria-live="polite">Tap an atom to identify it.</p>
+        </section>
+      </div>
+      <p class="molecule-status" id="molecule-view-status" role="status"></p>
+      <footer class="molecule-footer">
+        <p><strong>What to notice</strong> <span id="molecule-note"></span> <a id="molecule-compare" hidden></a></p>
+        <p class="molecule-meta" id="molecule-credit"></p>
+        <p class="molecule-meta">3D viewer by <a href="https://3dmol.csb.pitt.edu/doc/">3Dmol.js</a> · <a href="/assets/3dmol-LICENSE.txt">BSD-3-Clause licence</a></p>
+      </footer>
+    </article>
+  </main>
+</body>
+</html>

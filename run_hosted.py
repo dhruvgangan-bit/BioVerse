@@ -26,15 +26,22 @@ def main() -> None:
     app.add_api_route("/api/library/stats", library_stats, methods=["GET"])
     app.mount("/assets", StaticFiles(directory=web_root), name="assets")
 
-    @app.get("/")
-    def public_chat() -> FileResponse:
-        return FileResponse(web_root / "index.html", headers={
+    def public_page(filename: str) -> FileResponse:
+        return FileResponse(web_root / filename, headers={
             "Cache-Control": "no-cache",
             "Content-Security-Policy": (
                 "default-src 'self'; style-src 'self' 'unsafe-inline'; "
                 "object-src 'none'; base-uri 'none'; frame-ancestors 'none'"
             ),
         })
+
+    @app.get("/")
+    def public_chat() -> FileResponse:
+        return public_page("index.html")
+
+    @app.get("/molecules")
+    def public_molecules() -> FileResponse:
+        return public_page("molecules.html")
 
     # The existing Render service already checks this path.
     @app.get("/_stcore/health")

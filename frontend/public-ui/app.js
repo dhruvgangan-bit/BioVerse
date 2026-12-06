@@ -1,6 +1,7 @@
 import MarkdownIt from 'markdown-it';
 import { katex } from '@mdit/plugin-katex';
 import './styles.css';
+import './sidebar.js';
 
 const markdown = new MarkdownIt({ html: false, breaks: false })
   .disable('image')
@@ -14,20 +15,6 @@ const conversation = $('conversation');
 const viewport = $('viewport');
 const announcement = $('announcement');
 let activeRequest;
-
-for (const group of document.querySelectorAll('.choices')) {
-  for (const input of group.querySelectorAll('input')) {
-    input.checked = input.value === document.documentElement.dataset[input.name];
-    input.addEventListener('change', () => {
-      document.documentElement.dataset[input.name] = input.value;
-      try {
-        localStorage.setItem('bioverse-' + input.name, input.value);
-      } catch {
-        // The setting still works for this page.
-      }
-    });
-  }
-}
 
 function showHistory(show) {
   $('hero').hidden = show;

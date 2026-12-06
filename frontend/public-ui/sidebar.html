@@ -1,0 +1,52 @@
+<aside class="sidebar" aria-label="BioVerse sidebar">
+  <div class="sidebar-top">
+    <a class="sidebar-brand" href="/" aria-label="BioVerse chat">
+      <img src="/assets/logo.webp" width="36" height="36" alt="">
+      <span>BioVerse</span>
+    </a>
+    <button id="sidebar-toggle" class="sidebar-action sidebar-toggle" type="button"
+      aria-controls="sidebar-content" aria-expanded="true" aria-label="Collapse sidebar" title="Collapse sidebar">
+      <span class="sidebar-icon" aria-hidden="true"></span>
+    </button>
+  </div>
+  <div id="sidebar-content" class="sidebar-content">
+    <div id="sidebar-menu" class="sidebar-menu">
+      <nav class="public-nav" aria-label="Main navigation">
+        <a href="/">Chat</a>
+        <section aria-labelledby="sidebar-features">
+          <h2 id="sidebar-features">Features</h2>
+          <a href="/molecules">Molecule Viewer</a>
+        </section>
+      </nav>
+      <div class="chat-tools">
+        <section class="library" aria-labelledby="library-label">
+          <h2 id="library-label">Knowledge base</h2>
+          <p><span class="dot" aria-hidden="true"></span><span id="paper-count">— papers indexed</span></p>
+        </section>
+        <button id="clear" type="button" class="clear">Clear chat</button>
+      </div>
+      <button id="settings-open" class="sidebar-action sidebar-settings" type="button"
+        aria-controls="sidebar-settings" aria-expanded="false">Settings</button>
+    </div>
+    <section id="sidebar-settings" class="settings-panel" aria-labelledby="settings-heading" hidden>
+      <button id="settings-back" class="sidebar-action settings-back" type="button">
+        <span aria-hidden="true">←</span> Back
+      </button>
+      <h2 id="settings-heading">Settings</h2>
+      <div class="preferences">
+        <fieldset class="choices">
+          <legend>Text size</legend>
+          <label><input type="radio" name="size" value="small" aria-label="Smaller text, 90 percent"><span>A-</span></label>
+          <label><input type="radio" name="size" value="normal" aria-label="Default text, 100 percent" checked><span>A</span></label>
+          <label><input type="radio" name="size" value="large" aria-label="Larger text, 115 percent"><span>A+</span></label>
+        </fieldset>
+        <fieldset class="choices">
+          <legend>Theme</legend>
+          <label><input type="radio" name="theme" value="dark"><span>Dark</span></label>
+          <label><input type="radio" name="theme" value="light"><span>Light</span></label>
+          <label><input type="radio" name="theme" value="system" checked><span>System</span></label>
+        </fieldset>
+      </div>
+    </section>
+  </div>
+</aside>
