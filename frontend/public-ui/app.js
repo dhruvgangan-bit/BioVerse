@@ -1,5 +1,7 @@
 import MarkdownIt from 'markdown-it';
 import { katex } from '@mdit/plugin-katex';
+import { findMentionedMolecules, moleculeViewerPath } from './molecule-catalog.js';
+import available3D from './molecule-assets/available-3d.json';
 import './styles.css';
 import './sidebar.js';
 
@@ -29,6 +31,28 @@ function nearConversationEnd() {
 
 function showLatest(message) {
   message.scrollIntoView({ block: 'end' });
+}
+
+function addMoleculeLinks(assistant, text) {
+  const matches = findMentionedMolecules(text).filter(({ cid }) => available3D.includes(cid));
+  if (!matches.length) return;
+
+  const links = document.createElement('nav');
+  links.className = 'answer-molecules';
+  links.setAttribute('aria-label', 'Molecules mentioned in this answer');
+  for (const { cid, name } of matches) {
+    const link = document.createElement('a');
+    link.href = moleculeViewerPath(cid, '3d');
+    link.target = '_blank';
+    link.rel = 'noopener';
+    link.textContent = `View ${name} in 3D`;
+    const hint = document.createElement('span');
+    hint.className = 'sr-only';
+    hint.textContent = ' (opens in a new tab)';
+    link.append(hint);
+    links.append(link);
+  }
+  assistant.append(links);
 }
 
 async function* readEvents(body) {
@@ -140,6 +164,10 @@ composer.addEventListener('submit', async (event) => {
       if (follow) showLatest(assistant);
     }
     if (!complete) throw new Error('The answer stream ended early. Please try again.');
+    if (request.signal.aborted) return;
+    const follow = nearConversationEnd();
+    addMoleculeLinks(assistant, answer.textContent);
+    if (follow) showLatest(assistant);
     announcement.textContent = 'Answer ready. ' + answer.textContent.trim();
   } catch (error) {
     if (request.signal.aborted) return;

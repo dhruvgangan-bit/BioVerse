@@ -1,18 +1,18 @@
 import './styles.css';
 import './molecules.css';
 import './sidebar.js';
-import { findMolecules, molecules } from './molecule-catalog.js';
+import { findMolecules, molecules, moleculeViewerPath } from './molecule-catalog.js';
 import available3D from './molecule-assets/available-3d.json';
 
 const $ = (id) => document.getElementById('molecule-' + id);
 const asset = (cid, extension) => `/assets/molecule-assets/${cid}.${extension}`;
-const page = (cid) => `/molecules?cid=${cid}`;
 const desktop = matchMedia('(min-width: 780px)');
 const validModes = ['2d', '3d', 'both'];
 const select = $('choice');
 const diagram = $('diagram');
 const controls = $('controls');
 let selected;
+let savedMode;
 let requestedMode;
 let viewer;
 let loadedCID;
@@ -20,7 +20,7 @@ let viewRequest = 0;
 
 try {
   const saved = sessionStorage.getItem('bioverse-molecule-view');
-  if (validModes.includes(saved)) requestedMode = saved;
+  if (validModes.includes(saved)) savedMode = saved;
 } catch {
   // Use the screen-width default when storage is unavailable.
 }
@@ -35,7 +35,7 @@ function showMolecule(molecule, updateURL = true) {
   selected = molecule;
   select.value = molecule.cid;
   if (updateURL && new URLSearchParams(location.search).get('cid') !== String(molecule.cid)) {
-    history.pushState(null, '', page(molecule.cid));
+    history.pushState(null, '', moleculeViewerPath(molecule.cid));
   }
   $('name').textContent = molecule.name;
   $('formula').textContent = molecule.formula.replace(/\d/g, (digit) => '₀₁₂₃₄₅₆₇₈₉'[digit]);
@@ -51,7 +51,7 @@ function showMolecule(molecule, updateURL = true) {
   const other = molecules.find(({ cid }) => cid === ({ 5793: 5984, 5984: 5793 }[molecule.cid]));
   compare.hidden = !other;
   if (other) {
-    compare.href = page(other.cid);
+    compare.href = moleculeViewerPath(other.cid);
     compare.textContent = `Open ${other.name}`;
   }
 
@@ -63,8 +63,11 @@ function showMolecule(molecule, updateURL = true) {
 }
 
 function loadFromURL() {
-  const cid = new URLSearchParams(location.search).get('cid');
+  const query = new URLSearchParams(location.search);
+  const cid = query.get('cid');
   const match = molecules.find((item) => String(item.cid) === cid);
+  const mode = query.get('mode');
+  requestedMode = match && validModes.includes(mode) ? mode : savedMode;
   showOptions(molecules);
   $('query').value = '';
   $('search-status').textContent = cid && !match ? 'That ID isn’t in the study collection.' : '';
@@ -154,7 +157,10 @@ select.addEventListener('change', () => {
 });
 
 $('modes').addEventListener('change', (event) => {
-  requestedMode = event.target.value;
+  requestedMode = savedMode = event.target.value;
+  if (new URLSearchParams(location.search).has('mode')) {
+    history.replaceState(null, '', moleculeViewerPath(selected.cid));
+  }
   try {
     sessionStorage.setItem('bioverse-molecule-view', requestedMode);
   } catch {

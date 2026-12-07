@@ -359,6 +359,31 @@ button:disabled { cursor: default; }
 .answer :is(th, td) { padding: 6px 10px; border: 1px solid var(--border); }
 .answer pre { padding: 12px; background: var(--surface); border: 1px solid var(--border); }
 .answer a { display: inline-block; min-height: 44px; min-width: 44px; align-content: center; }
+
+.answer-molecules {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.answer-molecules a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  font-size: var(--meta-size);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.answer-molecules a:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
 .loader { display: flex; gap: 10px; align-items: center; color: var(--muted); }
 .loader .dot { animation: pulse 1.6s ease-in-out infinite; }
 @keyframes pulse { 50% { opacity: .45; } }
